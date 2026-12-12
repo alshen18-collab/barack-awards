@@ -96,7 +96,7 @@ function confettiLoop(){
 
 /* ---------- MARQUEE ---------- */
 (function marquee(){
-  const words = ['BARAK ✦','AWARDS ✦','2026 ✦','LOCAL ✦','ICONIC ✦','✦'];
+  const words = ['BARAK ✦','AWARDS ✦','2026 ✦','LOCAL ✦','ICONIC ✦'];
   const html = words.concat(words).map(w=>`<span>${w}</span>`).join('');
   $('#marqueeTrack').innerHTML = html + html;
 })();
