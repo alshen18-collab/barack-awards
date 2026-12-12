@@ -1,4 +1,4 @@
-/* Общие данные BARACK AWARDS — Supabase. Код и ключ публичные; доступ защищают политики базы. */
+/* Общие данные BARAK AWARDS — Supabase. Код и ключ публичные; доступ защищают политики базы. */
 (() => {
   const url = 'https://ydwcxzxowcjqfmtrryao.supabase.co';
   const key = 'sb_publishable_T-3eLORmTKBGjrZ5qzZCag_fKXFJmnG';

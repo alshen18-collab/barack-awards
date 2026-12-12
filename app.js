@@ -1,4 +1,4 @@
-/* BARACK AWARDS 2026 — Voting App */
+/* BARAK AWARDS 2026 — Voting App */
 const LS_DATA = 'barack2026_data_v1';
 const LS_VOTES = 'barack2026_userVotes_v1';
 const ADMIN_CODE = '2026';
@@ -7,9 +7,9 @@ const U = (id) => `https://images.unsplash.com/${id}?q=80&w=900&auto=format&fit=
 
 const DEFAULT_DATA = {
   event: {
-    title: 'BARACK AWARDS',
+    title: 'BARAK AWARDS',
     year: '2026',
-    sub: 'Локальная церемония награждения BARACK AWARDS. Номинации и кандидаты скоро появятся — следите за обновлениями!',
+    sub: 'Локальная церемония награждения BARAK AWARDS. Номинации и кандидаты скоро появятся — следите за обновлениями!',
     date: '2026-12-30T21:00'
   },
   nominations: [],
@@ -96,7 +96,7 @@ function confettiLoop(){
 
 /* ---------- MARQUEE ---------- */
 (function marquee(){
-  const words = ['BARACK ✦','AWARDS ✦','2026 ✦','LOCAL ✦','ICONIC ✦','✦'];
+  const words = ['BARAK ✦','AWARDS ✦','2026 ✦','LOCAL ✦','ICONIC ✦','✦'];
   const html = words.concat(words).map(w=>`<span>${w}</span>`).join('');
   $('#marqueeTrack').innerHTML = html + html;
 })();
@@ -408,7 +408,7 @@ window.delCand = (id)=>{
 /* ---------- ADMIN: EVENT / DATA ---------- */
 $('#eventForm').addEventListener('submit', e=>{
   e.preventDefault();
-  data.event = { title:$('#evTitle').value.trim()||'BARACK AWARDS', year:$('#evYear').value.trim()||'2026', sub:$('#evSub').value.trim(), date:$('#evDate').value||data.event.date };
+  data.event = { title:$('#evTitle').value.trim()||'BARAK AWARDS', year:$('#evYear').value.trim()||'2026', sub:$('#evSub').value.trim(), date:$('#evDate').value||data.event.date };
   saveData(); renderAll(); toast('🎬 Настройки события сохранены');
 });
 $('#resetVotesBtn').addEventListener('click', ()=>{
@@ -418,7 +418,7 @@ $('#resetVotesBtn').addEventListener('click', ()=>{
 });
 $('#exportBtn').addEventListener('click', ()=>{
   const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'barack-awards-2026.json'; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'barak-awards-2026.json'; a.click();
   toast('⬇ Файл с данными скачан');
 });
 $('#importFile').addEventListener('change', e=>{
@@ -436,7 +436,7 @@ $('#importFile').addEventListener('change', e=>{
 
 /* ---------- SHARE ---------- */
 $('#shareBtn').addEventListener('click', async ()=>{
-  const text = `👑 BARACK AWARDS 2026 — текущие лидеры:\n` + data.nominations.map(n=>{
+  const text = `👑 BARAK AWARDS 2026 — текущие лидеры:\n` + data.nominations.map(n=>{
     const l = [...data.candidates.filter(c=>c.nominationId===n.id)].sort((a,b)=>b.votes-a.votes)[0];
     return l ? `• ${n.title}: ${l.name} (${pct(l)}%)` : `• ${n.title}: —`;
   }).join('\n');
