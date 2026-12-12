@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BARACK AWARDS 2026 — Голосование</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+<div class="bg-glow bg-glow-3"></div>
+<div class="stars" id="stars"></div>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="#" class="logo"><span class="logo-crown">👑</span><span>BARACK<em>AWARDS</em></span><span class="logo-year">2026</span></a>
+    <nav class="nav">
+      <a href="#nominations">Номинации</a>
+      <a href="#voting">Голосование</a>
+      <a href="#results">Итоги</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn btn-ghost" id="adminBtn">⚙ Админ-панель</button>
+      <a href="#voting" class="btn btn-primary">Голосовать ✦</a>
+      <button class="burger" id="burger" aria-label="Меню">☰</button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav">
+    <a href="#nominations">Номинации</a><a href="#voting">Голосование</a><a href="#results">Итоги</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-badge">✦ Локальная церемония награждения ✦ 30.12.2026 в 21:00 (Тюмень)</div>
+    <h1 class="hero-title">
+      <span class="line line-1">BARACK</span>
+      <span class="line line-2">AWARDS</span>
+      <span class="line line-3">2026</span>
+    </h1>
+    <p class="hero-sub" id="heroSub">Локальная церемония награждения BARACK AWARDS. Номинации и кандидаты скоро появятся — следите за обновлениями!</p>
+    <div class="hero-cta">
+      <a href="#voting" class="btn btn-primary btn-lg">Перейти к голосованию →</a>
+      <a href="#nominations" class="btn btn-outline btn-lg">Смотреть номинации</a>
+    </div>
+    <div class="countdown" id="countdown">
+      <div class="cd-label">До церемонии осталось</div>
+      <div class="cd-boxes">
+        <div class="cd-box"><b id="cdD">000</b><span>дней</span></div>
+        <div class="cd-box"><b id="cdH">00</b><span>часов</span></div>
+        <div class="cd-box"><b id="cdM">00</b><span>минут</span></div>
+        <div class="cd-box"><b id="cdS">00</b><span>секунд</span></div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><b id="statVotes">0</b><span>голосов</span></div>
+      <div class="hstat"><b id="statNoms">0</b><span>номинаций</span></div>
+      <div class="hstat"><b id="statCands">0</b><span>кандидатов</span></div>
+      <div class="hstat"><b id="statMyVotes">0</b><span>твоих голосов</span></div>
+    </div>
+  </div>
+  <div class="hero-ring">✦ BARACK ✦ AWARDS ✦ 2026 ✦</div>
+</section>
+
+<div class="marquee"><div class="marquee-track" id="marqueeTrack"></div></div>
+
+<!-- NOMINATIONS -->
+<section class="section" id="nominations">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">01 — Категории</div>
+        <h2>Номинации <span class="grad">2026</span></h2>
+        <p>Каждая номинация — отдельная битва за корону. Нажми на номинацию, чтобы сразу перейти к голосованию в ней.</p>
+      </div>
+      <button class="btn btn-ghost" onclick="filterNom('all');document.getElementById('voting').scrollIntoView({behavior:'smooth'})">Все номинации →</button>
+    </div>
+    <div class="noms-grid" id="nomsGrid"></div>
+  </div>
+</section>
+
+<!-- VOTING -->
+<section class="section section-dark" id="voting">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">02 — Голосование открыто</div>
+        <h2>Отдай свой <span class="grad">голос</span></h2>
+        <p>Один голос на номинацию. Голос можно изменить или отменить в любой момент до закрытия голосования.</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" id="chips"></div>
+      <div class="toolbar-right">
+        <div class="search"><span>🔍</span><input id="searchInput" placeholder="Поиск кандидата..."></div>
+        <select id="sortSelect">
+          <option value="votes">Сначала лидеры</option>
+          <option value="name">По имени А–Я</option>
+          <option value="new">Сначала новые</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cands-grid" id="candsGrid"></div>
+    <div class="empty" id="emptyState" hidden>
+      <div class="empty-icon">✦</div>
+      <h3>Никого не нашлось</h3>
+      <p>Попробуй другой запрос или выбери другую номинацию.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="section" id="results">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">03 — Live-рейтинг</div>
+        <h2>Кто сейчас <span class="grad">лидирует?</span></h2>
+        <p>Обновляется в реальном времени после каждого голоса.</p>
+      </div>
+      <button class="btn btn-outline" id="shareBtn">↗ Поделиться результатами</button>
+    </div>
+    <div class="results-grid" id="resultsGrid"></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="logo"><span class="logo-crown">👑</span><span>BARACK<em>AWARDS</em></span><span class="logo-year">2026</span></div>
+    <p>BARACK AWARDS 2026 • Локальная церемония награждения • 30 декабря 2026, 21:00 (Тюмень)</p>
+    <button class="link-btn" id="adminBtn2">Вход для администратора</button>
+  </div>
+</footer>
+
+<!-- ADMIN LOGIN MODAL -->
+<div class="modal" id="loginModal" hidden>
+  <div class="modal-card modal-sm">
+    <button class="modal-close" data-close="loginModal">✕</button>
+    <div class="modal-icon">👑</div>
+    <h3>Админ-панель</h3>
+    <p class="muted">Введи код администратора, чтобы добавлять номинации и кандидатов.</p>
+    <input type="password" id="adminCode" placeholder="Код администратора" autocomplete="off">
+    <p class="hint">Демо-код: <b>2026</b></p>
+    <button class="btn btn-primary btn-full" id="loginBtn">Войти</button>
+    <p class="error" id="loginError" hidden>Неверный код. Попробуй ещё раз.</p>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="modal modal-wide" id="adminModal" hidden>
+  <div class="modal-card">
+    <button class="modal-close" data-close="adminModal">✕</button>
+    <div class="admin-head">
+      <div><div class="eyebrow">Admin</div><h3>Панель управления</h3></div>
+      <div class="admin-head-actions">
+        <button class="btn btn-ghost btn-sm" id="exportBtn">⬇ Экспорт JSON</button>
+        <label class="btn btn-ghost btn-sm" for="importFile">⬆ Импорт</label>
+        <input type="file" id="importFile" accept=".json" hidden>
+        <button class="btn btn-danger btn-sm" id="resetVotesBtn">Сбросить все голоса</button>
+        <button class="btn btn-outline btn-sm" id="logoutBtn">Выйти</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="nomTab">🏆 Номинации</button>
+      <button class="tab" data-tab="candTab">✨ Кандидаты</button>
+      <button class="tab" data-tab="eventTab">🎬 Событие</button>
+    </div>
+
+    <!-- NOMINATIONS TAB -->
+    <div class="tab-pane active" id="nomTab">
+      <form class="form-card" id="nomForm">
+        <h4 id="nomFormTitle">➕ Добавить номинацию</h4>
+        <input type="hidden" id="nomId">
+        <div class="form-row">
+          <label>Название номинации *<input id="nomTitle" required placeholder="Например: Икона года"></label>
+          <label>Иконка / эмодзи<input id="nomIcon" placeholder="👑"></label>
+        </div>
+        <label>Описание<textarea id="nomDesc" rows="2" placeholder="За что дают эту награду?"></textarea></label>
+        <label>Фото / обложка (URL)<input id="nomImageUrl" placeholder="https://..."></label>
+        <label class="upload">📷 Или загрузить фото с устройства
+          <input type="file" id="nomImageFile" accept="image/*">
+          <span class="upload-hint">JPG, PNG — фото сохранится в браузере</span>
+        </label>
+        <img id="nomPreview" class="preview" hidden alt="preview">
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="nomSubmit">Добавить номинацию</button>
+          <button type="button" class="btn btn-ghost" id="nomCancel" hidden>Отмена</button>
+        </div>
+      </form>
+      <div class="admin-list" id="adminNomsList"></div>
+    </div>
+
+    <!-- CANDIDATES TAB -->
+    <div class="tab-pane" id="candTab">
+      <form class="form-card" id="candForm">
+        <h4 id="candFormTitle">➕ Добавить кандидата</h4>
+        <input type="hidden" id="candId">
+        <div class="form-row">
+          <label>Имя / сценический псевдоним *<input id="candName" required placeholder="Например: AURORA"></label>
+          <label>Номинация *<select id="candNom"></select></label>
+        </div>
+        <label>Описание / о кандидате<textarea id="candDesc" rows="2" placeholder="Пара слов о достижениях, стиле, вайбе..."></textarea></label>
+        <label>Фото кандидата (URL)<input id="candImageUrl" placeholder="https://..."></label>
+        <label class="upload">📷 Или загрузить фото с устройства
+          <input type="file" id="candImageFile" accept="image/*">
+        </label>
+        <img id="candPreview" class="preview" hidden alt="preview">
+        <div class="form-row">
+          <label>Стартовые голоса (для демо)<input id="candVotes" type="number" min="0" value="0"></label>
+          <label>Соцсеть / @ник<input id="candSocial" placeholder="@username"></label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="candSubmit">Добавить кандидата</button>
+          <button type="button" class="btn btn-ghost" id="candCancel" hidden>Отмена</button>
+        </div>
+      </form>
+      <div class="admin-list" id="adminCandsList"></div>
+    </div>
+
+    <!-- EVENT TAB -->
+    <div class="tab-pane" id="eventTab">
+      <form class="form-card" id="eventForm">
+        <h4>🎬 Настройки события</h4>
+        <div class="form-row">
+          <label>Название<input id="evTitle" placeholder="BARACK AWARDS"></label>
+          <label>Год<input id="evYear" placeholder="2026"></label>
+        </div>
+        <label>Подзаголовок на главном экране<textarea id="evSub" rows="3"></textarea></label>
+        <label>Дата церемонии (Тюмень, UTC+5)<input id="evDate" type="datetime-local"></label>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <p class="hint">Все данные хранятся в localStorage браузера. Для переноса на другой компьютер используй Экспорт / Импорт JSON.</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- VOTE CONFIRM MODAL -->
+<div class="modal" id="voteModal" hidden>
+  <div class="modal-card modal-sm">
+    <button class="modal-close" data-close="voteModal">✕</button>
+    <div class="modal-icon">✦</div>
+    <h3 id="voteModalTitle">Подтвердить голос?</h3>
+    <p class="muted" id="voteModalText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close="voteModal">Отмена</button>
+      <button class="btn btn-primary" id="voteConfirmBtn">Да, голосую!</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<canvas id="confettiCanvas"></canvas>
+
+<script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cloud.js"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68ac48bdaa0de91',t:'MTc5NzA1Nzk0Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68ac48bdaa0de91',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

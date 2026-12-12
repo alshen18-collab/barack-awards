@@ -1,0 +1,125 @@
+/* Общие данные BARACK AWARDS — Supabase. Код и ключ публичные; доступ защищают политики базы. */
+(() => {
+  const url = 'https://ydwcxzxowcjqfmtrryao.supabase.co';
+  const key = 'sb_publishable_T-3eLORmTKBGjrZ5qzZCag_fKXFJmnG';
+  let client = null, user = null, admin = false, refreshing = false;
+  const authButton = document.createElement('button');
+  authButton.className = 'btn btn-ghost';
+  authButton.textContent = 'Войти через Google';
+  document.querySelector('.header-actions').prepend(authButton);
+  // Отключаем функции старого локального режима, которые ещё не перенесены в облако.
+  ['exportBtn','resetVotesBtn'].forEach(id => document.getElementById(id).hidden = true);
+  document.querySelector('label[for="importFile"]').hidden = true;
+  document.querySelector('[data-tab="eventTab"]').hidden = true;
+  document.getElementById('candVotes').closest('label').hidden = true;
+  document.querySelectorAll('.upload-hint').forEach(el => el.textContent = 'JPG или PNG, до 2,5 МБ; фото сохраняется в базе');
+  data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  userVotes = {};
+  renderAll();
+  function problem(err) {
+    console.error('Supabase:', err);
+    toast('⚠ Ошибка подключения или доступа. Проверьте настройки и попробуйте ещё раз.');
+  }
+  const capture = (el, type, handler) => el.addEventListener(type, e => {
+    e.preventDefault(); e.stopImmediatePropagation();
+    Promise.resolve(handler(e)).catch(problem);
+  }, true);
+  async function signIn(){
+    if (!client) throw new Error('Supabase library unavailable');
+    const {error} = await client.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin + location.pathname}});
+    if (error) throw error;
+  }
+  capture(authButton,'click',async()=>{
+    if(user){
+      if(!confirm('Выйти из аккаунта Google на этом сайте?')) return;
+      const {error} = await client.auth.signOut(); if(error) throw error;
+      user=null; admin=false; isAdmin=false; closeModal('adminModal'); await refresh(); updateAuth();
+    } else await signIn();
+  });
+  function updateAuth(){ authButton.textContent = user ? 'Выйти из аккаунта' : 'Войти через Google'; }
+  async function refresh(){
+    if(!client || refreshing) return;
+    refreshing=true;
+    try {
+      const requests = [client.from('award_nominations').select('*').order('created_at'), client.from('award_candidates').select('*').order('created_at'), client.rpc('award_vote_totals')];
+      if(user) requests.push(client.from('award_votes').select('nomination_id,candidate_id'), client.from('award_admins').select('user_id').eq('user_id',user.id).maybeSingle());
+      const results=await Promise.all(requests);
+      for(const result of results) if(result.error) throw result.error;
+      const totals=Object.fromEntries(results[2].data.map(x=>[x.candidate_id,Number(x.votes)]));
+      data.nominations=results[0].data.map(n=>({id:n.id,title:n.title,icon:n.icon,desc:n.description,image:n.image_url}));
+      data.candidates=results[1].data.map(c=>({id:c.id,nominationId:c.nomination_id,name:c.name,desc:c.description,image:c.image_url,social:c.social,votes:totals[c.id]||0}));
+      userVotes=user ? Object.fromEntries(results[3].data.map(v=>[v.nomination_id,v.candidate_id])) : {};
+      admin=!!(user && results[4].data); isAdmin=admin;
+      renderAll(); updateAuth();
+    } finally { refreshing=false; }
+  }
+  const originalVote=window.onVoteClick;
+  window.onVoteClick=(event,id)=>{
+    if(!client){ toast('⚠ Не удалось подключить сервис голосования'); return; }
+    if(!user){ toast('Войдите через Google, чтобы проголосовать'); return; }
+    originalVote(event,id);
+  };
+  capture(document.getElementById('voteConfirmBtn'),'click',async()=>{
+    if(!user || !pendingVote) return;
+    const c=candById(pendingVote.candId); if(!c) return;
+    const button=document.getElementById('voteConfirmBtn'); button.disabled=true;
+    try {
+      let result;
+      if(pendingVote.action==='revoke') result=await client.from('award_votes').delete().eq('user_id',user.id).eq('nomination_id',c.nominationId);
+      else result=await client.from('award_votes').upsert({user_id:user.id,nomination_id:c.nominationId,candidate_id:c.id},{onConflict:'user_id,nomination_id'});
+      if(result.error) throw result.error;
+      closeModal('voteModal'); pendingVote=null; await refresh(); toast('✓ Голос сохранён');
+    } finally { button.disabled=false; }
+  });
+  async function openCloudAdmin(){
+    if(!client) throw new Error('Supabase unavailable');
+    if(!user){ toast('Сначала войдите через Google'); return; }
+    await refresh();
+    if(!admin){ toast('У этого аккаунта пока нет прав администратора'); return; }
+    renderAdmin(); openModal('adminModal');
+  }
+  ['adminBtn','adminBtn2'].forEach(id=>capture(document.getElementById(id),'click',openCloudAdmin));
+  capture(document.getElementById('logoutBtn'),'click',()=>closeModal('adminModal'));
+  const requireAdmin=()=>{ if(!admin || !user) throw new Error('Admin access required'); };
+  capture(document.getElementById('nomForm'),'submit',async()=>{
+    requireAdmin();
+    const id=$('#nomId').value;
+    const record={title:$('#nomTitle').value.trim(),icon:$('#nomIcon').value.trim()||'🏆',description:$('#nomDesc').value.trim(),image_url:$('#nomImageUrl').value.trim()};
+    const result=id ? await client.from('award_nominations').update(record).eq('id',id) : await client.from('award_nominations').insert(record);
+    if(result.error) throw result.error;
+    resetNomForm(); await refresh(); renderAdmin(); toast('✓ Номинация сохранена');
+  });
+  capture(document.getElementById('candForm'),'submit',async()=>{
+    requireAdmin();
+    const id=$('#candId').value;
+    const record={name:$('#candName').value.trim(),nomination_id:$('#candNom').value,description:$('#candDesc').value.trim(),image_url:$('#candImageUrl').value.trim(),social:$('#candSocial').value.trim()};
+    if(!record.nomination_id) {toast('Сначала добавьте номинацию');return;}
+    // Не позволяем переносить кандидата с уже поданными голосами между номинациями.
+    const result=id ? await client.from('award_candidates').update(record).eq('id',id) : await client.from('award_candidates').insert(record);
+    if(result.error) throw result.error;
+    resetCandForm(); await refresh(); renderAdmin(); toast('✓ Кандидат сохранён');
+  });
+  window.delNom=async id=>{
+    try {requireAdmin(); const n=nomById(id); if(!confirm(`Удалить номинацию «${n?.title||''}», её кандидатов и голоса?`))return;
+      const r=await client.from('award_nominations').delete().eq('id',id); if(r.error)throw r.error; await refresh(); renderAdmin(); toast('Номинация удалена');
+    }catch(e){problem(e);}
+  };
+  window.delCand=async id=>{
+    try {requireAdmin(); const c=candById(id); if(!confirm(`Удалить кандидата «${c?.name||''}» и его голоса?`))return;
+      const r=await client.from('award_candidates').delete().eq('id',id); if(r.error)throw r.error; await refresh(); renderAdmin(); toast('Кандидат удалён');
+    }catch(e){problem(e);}
+  };
+  async function init(){
+    if(!window.supabase){toast('⚠ Не загрузилась библиотека Supabase — проверьте интернет'); return;}
+    client=window.supabase.createClient(url,key);
+    const {data:sessionData,error}=await client.auth.getSession(); if(error)throw error;
+    user=sessionData.session?.user||null;
+    await refresh();
+    client.auth.onAuthStateChange((_event,session)=>{
+      user=session?.user||null;
+      setTimeout(()=>refresh().catch(problem),0);
+    });
+    setInterval(()=>refresh().catch(problem),30000);
+  }
+  init().catch(problem);
+})();
