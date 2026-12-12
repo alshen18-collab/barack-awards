@@ -33,10 +33,13 @@
     if(user){
       if(!confirm('Выйти из аккаунта Google на этом сайте?')) return;
       const {error} = await client.auth.signOut(); if(error) throw error;
-      user=null; admin=false; isAdmin=false; closeModal('adminModal'); await refresh(); updateAuth();
+      user=null; admin=false; isAdmin=false; closeModal('adminModal'); updateAuth(); await refresh();
     } else await signIn();
   });
-  function updateAuth(){ authButton.textContent = user ? 'Выйти из аккаунта' : 'Войти через Google'; }
+  function updateAuth(){
+    authButton.textContent = user ? 'Выйти из аккаунта' : 'Войти через Google';
+    ['adminBtn','adminBtn2'].forEach(id => document.getElementById(id).hidden = !(user && admin));
+  }
   async function refresh(){
     if(!client || refreshing) return;
     refreshing=true;
@@ -117,6 +120,8 @@
     await refresh();
     client.auth.onAuthStateChange((_event,session)=>{
       user=session?.user||null;
+      admin=false; isAdmin=false; updateAuth();
+      if (!user) closeModal('adminModal');
       setTimeout(()=>refresh().catch(problem),0);
     });
     setInterval(()=>refresh().catch(problem),30000);

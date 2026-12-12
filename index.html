@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BARACK AWARDS 2026 — Голосование</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -24,7 +25,7 @@
       <a href="#results">Итоги</a>
     </nav>
     <div class="header-actions">
-      <button class="btn btn-ghost" id="adminBtn">⚙ Админ-панель</button>
+      <button class="btn btn-ghost" id="adminBtn" hidden>⚙ Админ-панель</button>
       <a href="#voting" class="btn btn-primary">Голосовать ✦</a>
       <button class="burger" id="burger" aria-label="Меню">☰</button>
     </div>
@@ -135,7 +136,7 @@
   <div class="container footer-inner">
     <div class="logo"><span class="logo-crown">👑</span><span>BARACK<em>AWARDS</em></span><span class="logo-year">2026</span></div>
     <p>BARACK AWARDS 2026 • Локальная церемония награждения • 30 декабря 2026, 21:00 (Тюмень)</p>
-    <button class="link-btn" id="adminBtn2">Вход для администратора</button>
+    <button class="link-btn" id="adminBtn2" hidden>Вход для администратора</button>
   </div>
 </footer>
 
@@ -262,6 +263,5 @@
 <script src="app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="cloud.js"></script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68ac48bdaa0de91',t:'MTc5NzA1Nzk0Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68ac48bdaa0de91',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
