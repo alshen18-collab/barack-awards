@@ -40,6 +40,34 @@
     authButton.textContent = user ? 'Выйти из аккаунта' : 'Войти через Google';
     ['adminBtn','adminBtn2'].forEach(id => document.getElementById(id).hidden = !(user && admin));
   }
+  // Администратор может перейти к добавлению прямо из карточки номинации.
+  const renderNominationCards = renderNominations;
+  renderNominations = function(){
+    renderNominationCards();
+    if (!admin || !user) return;
+    document.querySelectorAll('#nomsGrid .nom-card').forEach((card, index) => {
+      const nomination = data.nominations[index];
+      if (!nomination) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn btn-outline btn-sm';
+      button.textContent = '＋ Добавить кандидата';
+      button.style.margin = '0 20px 20px';
+      button.addEventListener('click', async event => {
+        event.stopPropagation();
+        try {
+          await openCloudAdmin();
+          if (!admin || !user) return;
+          resetCandForm();
+          document.querySelector('[data-tab="candTab"]').click();
+          document.getElementById('candForm').dataset.targetNomination = nomination.id;
+          document.getElementById('candNom').value = nomination.id;
+          document.getElementById('candForm').scrollIntoView({behavior:'smooth', block:'start'});
+        } catch (err) { problem(err); }
+      });
+      card.appendChild(button);
+    });
+  };
   async function refresh(){
     if(!client || refreshing) return;
     refreshing=true;
@@ -84,6 +112,7 @@
     if(!user){ toast('Сначала войдите через Google'); return; }
     await refresh();
     if(!admin){ toast('У этого аккаунта пока нет прав администратора'); return; }
+    delete document.getElementById('candForm').dataset.targetNomination;
     renderAdmin(); openModal('adminModal');
   }
   ['adminBtn','adminBtn2'].forEach(id=>capture(document.getElementById(id),'click',openCloudAdmin));
@@ -107,7 +136,8 @@
     $('#candSocial').value = c.social || '';
     $('#candPreview').src = c.image || '';
     $('#candPreview').hidden = !c.image;
-    $('#candNom').value = '';
+    const target = document.getElementById('candForm').dataset.targetNomination;
+    $('#candNom').value = target && target !== c.nominationId ? target : '';
     $('#candFormTitle').textContent = '➕ Добавить в другую номинацию';
     $('#candSubmit').textContent = 'Добавить кандидата';
     $('#candCancel').hidden = false;
@@ -124,6 +154,7 @@
     // Не позволяем переносить кандидата с уже поданными голосами между номинациями.
     const result=id ? await client.from('award_candidates').update(record).eq('id',id) : await client.from('award_candidates').insert(record);
     if(result.error) throw result.error;
+    delete document.getElementById('candForm').dataset.targetNomination;
     resetCandForm(); await refresh(); renderAdmin(); toast('✓ Кандидат сохранён');
   });
   window.delNom=async id=>{
