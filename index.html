@@ -204,6 +204,10 @@
       <form class="form-card" id="candForm">
         <h4 id="candFormTitle">➕ Добавить кандидата</h4>
         <input type="hidden" id="candId">
+        <label>Добавить существующего кандидата в другую номинацию
+          <select id="existingCandidate"><option value="">Новый кандидат — заполнить вручную</option></select>
+        </label>
+        <p class="hint">Выберите кандидата, чтобы скопировать его данные, затем укажите другую номинацию. Данные в номинациях редактируются отдельно.</p>
         <div class="form-row">
           <label>Имя / сценический псевдоним *<input id="candName" required placeholder="Например: AURORA"></label>
           <label>Номинация *<select id="candNom"></select></label>

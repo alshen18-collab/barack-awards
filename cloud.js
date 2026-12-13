@@ -51,6 +51,11 @@
       const totals=Object.fromEntries(results[2].data.map(x=>[x.candidate_id,Number(x.votes)]));
       data.nominations=results[0].data.map(n=>({id:n.id,title:n.title,icon:n.icon,desc:n.description,image:n.image_url}));
       data.candidates=results[1].data.map(c=>({id:c.id,nominationId:c.nomination_id,name:c.name,desc:c.description,image:c.image_url,social:c.social,votes:totals[c.id]||0}));
+      const existing = document.getElementById('existingCandidate');
+      const selected = existing.value;
+      existing.replaceChildren(new Option('Новый кандидат — заполнить вручную', ''));
+      data.candidates.forEach(c => existing.add(new Option(`${c.name} — ${nomById(c.nominationId)?.title || 'номинация'}`, c.id)));
+      if ([...existing.options].some(o => o.value === selected)) existing.value = selected;
       userVotes=user ? Object.fromEntries(results[3].data.map(v=>[v.nomination_id,v.candidate_id])) : {};
       admin=!!(user && results[4].data); isAdmin=admin;
       renderAll(); updateAuth();
@@ -92,11 +97,30 @@
     if(result.error) throw result.error;
     resetNomForm(); await refresh(); renderAdmin(); toast('✓ Номинация сохранена');
   });
+  document.getElementById('existingCandidate').addEventListener('change', event => {
+    const c = candById(event.target.value);
+    if (!c) return;
+    $('#candId').value = '';
+    $('#candName').value = c.name;
+    $('#candDesc').value = c.desc || '';
+    $('#candImageUrl').value = c.image || '';
+    $('#candSocial').value = c.social || '';
+    $('#candPreview').src = c.image || '';
+    $('#candPreview').hidden = !c.image;
+    $('#candNom').value = '';
+    $('#candFormTitle').textContent = '➕ Добавить в другую номинацию';
+    $('#candSubmit').textContent = 'Добавить кандидата';
+    $('#candCancel').hidden = false;
+  });
   capture(document.getElementById('candForm'),'submit',async()=>{
     requireAdmin();
     const id=$('#candId').value;
     const record={name:$('#candName').value.trim(),nomination_id:$('#candNom').value,description:$('#candDesc').value.trim(),image_url:$('#candImageUrl').value.trim(),social:$('#candSocial').value.trim()};
-    if(!record.nomination_id) {toast('Сначала добавьте номинацию');return;}
+    if(!record.nomination_id) {toast('Выберите номинацию');return;}
+    const source = candById($('#existingCandidate').value);
+    if (!id && source && source.nominationId === record.nomination_id) {
+      toast('Выберите другую номинацию — в этой кандидат уже есть'); return;
+    }
     // Не позволяем переносить кандидата с уже поданными голосами между номинациями.
     const result=id ? await client.from('award_candidates').update(record).eq('id',id) : await client.from('award_candidates').insert(record);
     if(result.error) throw result.error;
