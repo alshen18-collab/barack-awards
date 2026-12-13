@@ -170,7 +170,7 @@ select{background:var(--card);color:#fff;border:1px solid var(--line);border-rad
 .modal[hidden]{display:none}
 .modal-card{background:var(--card2);border:1px solid var(--line);border-radius:24px;padding:32px;width:100%;max-width:640px;position:relative;box-shadow:var(--shadow);margin:auto 0}
 .modal-sm{max-width:440px;text-align:center}
-.modal-wide{max-width:860px}
+.modal-wide .modal-card{max-width:860px}
 .modal-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff;width:36px;height:36px;border-radius:50%;font-size:15px}
 .modal-close:hover{background:rgba(255,46,154,.3)}
 .modal-icon{font-size:44px;margin-bottom:10px}
@@ -242,3 +242,7 @@ input,textarea,select{font-family:inherit}
 
 /* Атрибут hidden должен скрывать элементы даже при стилях кнопок и вкладок. */
 [hidden]{display:none!important}
+
+/* Цвета раскрытых списков: браузеры могут рисовать меню отдельно от поля. */
+select{color-scheme:dark}
+select option,select optgroup{background-color:#1a0f2e;color:#fff7fb}
