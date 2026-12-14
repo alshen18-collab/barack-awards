@@ -2,7 +2,7 @@
 (() => {
   const url = 'https://ydwcxzxowcjqfmtrryao.supabase.co';
   const key = 'sb_publishable_T-3eLORmTKBGjrZ5qzZCag_fKXFJmnG';
-  let client = null, user = null, admin = false, refreshing = false;
+  let client = null, user = null, admin = false, refreshing = false, refreshAgain = false;
   const authButton = document.createElement('button');
   authButton.className = 'btn btn-ghost';
   authButton.textContent = 'Войти через Google';
@@ -33,13 +33,47 @@
     if(user){
       if(!confirm('Выйти из аккаунта Google на этом сайте?')) return;
       const {error} = await client.auth.signOut(); if(error) throw error;
-      user=null; admin=false; isAdmin=false; closeModal('adminModal'); updateAuth(); await refresh();
+      user=null; admin=false; isAdmin=false; userVotes={}; closeModal('adminModal'); updateAuth(); renderVisibility(); renderAll(); await refresh();
     } else await signIn();
   });
   function updateAuth(){
     authButton.textContent = user ? 'Выйти из аккаунта' : 'Войти через Google';
     ['adminBtn','adminBtn2'].forEach(id => document.getElementById(id).hidden = !(user && admin));
   }
+  // Личный выбор виден только владельцу сессии; общие итоги — администраторам.
+  const mySection = document.createElement('section');
+  mySection.className = 'section my-choices-section';
+  mySection.id = 'myChoices';
+  mySection.innerHTML = '<div class="container"><div class="section-head"><div><div class="eyebrow">ТВОЙ ВЫБОР</div><h2>Ваши <span class="grad">голоса</span></h2><p>Здесь виден только твой выбор. Общие результаты скрыты от посетителей.</p></div></div><div class="my-choices-grid"></div><p class="my-choices-empty muted"></p></div>';
+  document.getElementById('results').before(mySection);
+  function renderMyChoices(){
+    const grid = mySection.querySelector('.my-choices-grid');
+    const empty = mySection.querySelector('.my-choices-empty');
+    grid.replaceChildren();
+    if (!user) { empty.textContent = 'Войди через Google, чтобы увидеть свои голоса.'; return; }
+    const chosen = data.nominations.map(n => ({nom:n,candidate:candById(userVotes[n.id])})).filter(x => x.candidate);
+    empty.textContent = chosen.length ? '' : 'Ты ещё не проголосовал ни в одной номинации.';
+    chosen.forEach(({nom,candidate}) => {
+      const card = document.createElement('article'); card.className = 'my-choice';
+      const image = document.createElement('img'); image.className='my-choice-photo'; image.alt='';
+      if (candidate.image) image.src=candidate.image;
+      image.onerror=()=>{image.hidden=true};
+      if (!candidate.image) image.hidden=true;
+      const category=document.createElement('div'); category.className='my-choice-category'; category.textContent=nom.title;
+      const name=document.createElement('h3'); name.textContent=candidate.name;
+      const hint=document.createElement('span'); hint.className='my-choice-hint'; hint.textContent='✓ Ваш голос';
+      card.append(image,category,name,hint); grid.append(card);
+    });
+  }
+  function renderVisibility(){
+    document.body.classList.toggle('show-admin-results', !!(admin && user));
+    document.getElementById('statVotes').parentElement.hidden=!(admin && user);
+    const option=document.querySelector('#sortSelect option[value="votes"]');
+    option.hidden=!(admin && user);
+    if (!admin && sortMode === 'votes') {sortMode='name'; document.getElementById('sortSelect').value='name';}
+    renderMyChoices();
+  }
+  renderVisibility();
   // Администратор может перейти к добавлению прямо из карточки номинации.
   const renderNominationCards = renderNominations;
   renderNominations = function(){
@@ -69,14 +103,24 @@
     });
   };
   async function refresh(){
-    if(!client || refreshing) return;
+    if(!client) return;
+    if(refreshing){refreshAgain=true; return;}
     refreshing=true;
+    const currentUser=user;
     try {
-      const requests = [client.from('award_nominations').select('*').order('created_at'), client.from('award_candidates').select('*').order('created_at'), client.rpc('award_vote_totals')];
-      if(user) requests.push(client.from('award_votes').select('nomination_id,candidate_id'), client.from('award_admins').select('user_id').eq('user_id',user.id).maybeSingle());
+      const requests = [client.from('award_nominations').select('*').order('created_at'), client.from('award_candidates').select('*').order('created_at')];
+      if(currentUser) requests.push(client.from('award_votes').select('nomination_id,candidate_id'), client.from('award_admins').select('user_id').eq('user_id',currentUser.id).maybeSingle());
       const results=await Promise.all(requests);
       for(const result of results) if(result.error) throw result.error;
-      const totals=Object.fromEntries(results[2].data.map(x=>[x.candidate_id,Number(x.votes)]));
+      if ((user?.id || null) !== (currentUser?.id || null)) {refreshAgain=true; return;}
+      const isCurrentAdmin=!!(currentUser && results[3].data);
+      let totals={};
+      if(isCurrentAdmin){
+        const result=await client.rpc('award_vote_totals');
+        if(result.error) throw result.error;
+        if (user?.id !== currentUser.id) {refreshAgain=true; return;}
+        totals=Object.fromEntries(result.data.map(x=>[x.candidate_id,Number(x.votes)]));
+      }
       data.nominations=results[0].data.map(n=>({id:n.id,title:n.title,icon:n.icon,desc:n.description,image:n.image_url}));
       data.candidates=results[1].data.map(c=>({id:c.id,nominationId:c.nomination_id,name:c.name,desc:c.description,image:c.image_url,social:c.social,votes:totals[c.id]||0}));
       const existing = document.getElementById('existingCandidate');
@@ -84,10 +128,13 @@
       existing.replaceChildren(new Option('Новый кандидат — заполнить вручную', ''));
       data.candidates.forEach(c => existing.add(new Option(`${c.name} — ${nomById(c.nominationId)?.title || 'номинация'}`, c.id)));
       if ([...existing.options].some(o => o.value === selected)) existing.value = selected;
-      userVotes=user ? Object.fromEntries(results[3].data.map(v=>[v.nomination_id,v.candidate_id])) : {};
-      admin=!!(user && results[4].data); isAdmin=admin;
-      renderAll(); updateAuth();
-    } finally { refreshing=false; }
+      userVotes=currentUser ? Object.fromEntries(results[2].data.map(v=>[v.nomination_id,v.candidate_id])) : {};
+      admin=isCurrentAdmin; isAdmin=admin;
+      renderVisibility(); renderAll(); updateAuth();
+    } finally {
+      refreshing=false;
+      if(refreshAgain){refreshAgain=false; setTimeout(()=>refresh().catch(problem),0);}
+    }
   }
   const originalVote=window.onVoteClick;
   window.onVoteClick=(event,id)=>{
@@ -175,7 +222,7 @@
     await refresh();
     client.auth.onAuthStateChange((_event,session)=>{
       user=session?.user||null;
-      admin=false; isAdmin=false; updateAuth();
+      admin=false; isAdmin=false; userVotes={}; updateAuth(); renderVisibility(); renderAll();
       if (!user) closeModal('adminModal');
       setTimeout(()=>refresh().catch(problem),0);
     });

@@ -246,3 +246,17 @@ input,textarea,select{font-family:inherit}
 /* Цвета раскрытых списков: браузеры могут рисовать меню отдельно от поля. */
 select{color-scheme:dark}
 select option,select optgroup{background-color:#1a0f2e;color:#fff7fb}
+
+/* Общие результаты показываются только в режиме проверенного администратора. */
+body:not(.show-admin-results) #results,
+body:not(.show-admin-results) a[href="#results"],
+body:not(.show-admin-results) .nom-leader,
+body:not(.show-admin-results) .nom-meta span:nth-child(2),
+body:not(.show-admin-results) .rank-badge,
+body:not(.show-admin-results) .progress-wrap{display:none!important}
+.my-choices-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px}
+.my-choice{padding:24px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+.my-choice-photo{width:140px;height:140px;object-fit:cover;border-radius:50%;margin:0 auto 18px;border:2px solid var(--gold);background:var(--card2)}
+.my-choice-category{color:var(--gold);font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.my-choice h3{margin:8px 0;color:var(--text);font-family:'Syne',sans-serif;font-size:22px}
+.my-choice-hint{color:var(--muted);font-size:14px}
