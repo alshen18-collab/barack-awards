@@ -74,13 +74,6 @@
     renderMyChoices();
   }
   renderVisibility();
-  // Убираем общий фильтр из раздела голосования, оставляя отдельные номинации.
-  const originalRenderChips = renderChips;
-  renderChips = function(){
-    originalRenderChips();
-    document.querySelector('#chips .chip')?.remove();
-  };
-  renderChips();
   // Администратор может перейти к добавлению прямо из карточки номинации.
   const renderNominationCards = renderNominations;
   renderNominations = function(){
@@ -109,51 +102,13 @@
       card.appendChild(button);
     });
   };
-  // Большие фотографии загружаются отдельно от списка и не перекачиваются каждые 30 секунд.
-  const nominationImages = new Map(), candidateImages = new Map();
-  const imagePlaceholder = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E';
-  let imagesReady = false, imagesLoading = false, imagesLoadedAt = 0;
-  async function loadImages(){
-    if (imagesLoading || (imagesReady && Date.now() - imagesLoadedAt < 300000)) return;
-    imagesLoading = true;
-    try {
-      const [noms, candidates] = await Promise.all([
-        client.from('award_nominations').select('id,image_url'),
-        client.from('award_candidates').select('id,image_url')
-      ]);
-      if (noms.error) throw noms.error;
-      if (candidates.error) throw candidates.error;
-      nominationImages.clear(); candidateImages.clear();
-      noms.data.forEach(x => nominationImages.set(x.id, x.image_url || ''));
-      candidates.data.forEach(x => candidateImages.set(x.id, x.image_url || ''));
-      data.nominations.forEach(n => { n.image = nominationImages.get(n.id) || ''; });
-      data.candidates.forEach(c => { c.image = candidateImages.get(c.id) || ''; });
-      imagesReady = true; imagesLoadedAt = Date.now();
-      renderAll(); renderMyChoices();
-    } finally { imagesLoading = false; }
-  }
-  // Не открываем форму редактирования существующей записи, пока её фото не загружено:
-  // иначе пустое поле могло бы случайно перезаписать сохранённую фотографию.
-  for (const key of ['editNom', 'editCand']) {
-    const original = window[key];
-    window[key] = id => {
-      if (!imagesReady) { toast('Фотографии ещё загружаются, попробуйте через несколько секунд'); return; }
-      original(id);
-    };
-  }
-  document.getElementById('existingCandidate').addEventListener('change', event => {
-    if (!imagesReady && event.target.value) {
-      event.stopImmediatePropagation(); event.target.value = '';
-      toast('Фотографии ещё загружаются, попробуйте через несколько секунд');
-    }
-  }, true);
   async function refresh(){
     if(!client) return;
     if(refreshing){refreshAgain=true; return;}
     refreshing=true;
     const currentUser=user;
     try {
-      const requests = [client.from('award_nominations').select('id,title,icon,description,created_at').order('created_at'), client.from('award_candidates').select('id,nomination_id,name,description,social,created_at').order('created_at')];
+      const requests = [client.from('award_nominations').select('*').order('created_at'), client.from('award_candidates').select('*').order('created_at')];
       if(currentUser) requests.push(client.from('award_votes').select('nomination_id,candidate_id'), client.from('award_admins').select('user_id').eq('user_id',currentUser.id).maybeSingle());
       const results=await Promise.all(requests);
       for(const result of results) if(result.error) throw result.error;
@@ -166,8 +121,8 @@
         if (user?.id !== currentUser.id) {refreshAgain=true; return;}
         totals=Object.fromEntries(result.data.map(x=>[x.candidate_id,Number(x.votes)]));
       }
-      data.nominations=results[0].data.map(n=>({id:n.id,title:n.title,icon:n.icon,desc:n.description,image:nominationImages.get(n.id) ?? (imagesReady ? '' : imagePlaceholder)}));
-      data.candidates=results[1].data.map(c=>({id:c.id,nominationId:c.nomination_id,name:c.name,desc:c.description,image:candidateImages.get(c.id) ?? (imagesReady ? '' : imagePlaceholder),social:c.social,votes:totals[c.id]||0}));
+      data.nominations=results[0].data.map(n=>({id:n.id,title:n.title,icon:n.icon,desc:n.description,image:n.image_url}));
+      data.candidates=results[1].data.map(c=>({id:c.id,nominationId:c.nomination_id,name:c.name,desc:c.description,image:c.image_url,social:c.social,votes:totals[c.id]||0}));
       const existing = document.getElementById('existingCandidate');
       const selected = existing.value;
       existing.replaceChildren(new Option('Новый кандидат — заполнить вручную', ''));
@@ -176,7 +131,6 @@
       userVotes=currentUser ? Object.fromEntries(results[2].data.map(v=>[v.nomination_id,v.candidate_id])) : {};
       admin=isCurrentAdmin; isAdmin=admin;
       renderVisibility(); renderAll(); updateAuth();
-      loadImages().catch(problem);
     } finally {
       refreshing=false;
       if(refreshAgain){refreshAgain=false; setTimeout(()=>refresh().catch(problem),0);}
@@ -217,7 +171,7 @@
     const record={title:$('#nomTitle').value.trim(),icon:$('#nomIcon').value.trim()||'🏆',description:$('#nomDesc').value.trim(),image_url:$('#nomImageUrl').value.trim()};
     const result=id ? await client.from('award_nominations').update(record).eq('id',id) : await client.from('award_nominations').insert(record);
     if(result.error) throw result.error;
-    imagesLoadedAt=0; resetNomForm(); await refresh(); renderAdmin(); toast('✓ Номинация сохранена');
+    resetNomForm(); await refresh(); renderAdmin(); toast('✓ Номинация сохранена');
   });
   document.getElementById('existingCandidate').addEventListener('change', event => {
     const c = candById(event.target.value);
@@ -248,7 +202,7 @@
     const result=id ? await client.from('award_candidates').update(record).eq('id',id) : await client.from('award_candidates').insert(record);
     if(result.error) throw result.error;
     delete document.getElementById('candForm').dataset.targetNomination;
-    imagesLoadedAt=0; resetCandForm(); await refresh(); renderAdmin(); toast('✓ Кандидат сохранён');
+    resetCandForm(); await refresh(); renderAdmin(); toast('✓ Кандидат сохранён');
   });
   window.delNom=async id=>{
     try {requireAdmin(); const n=nomById(id); if(!confirm(`Удалить номинацию «${n?.title||''}», её кандидатов и голоса?`))return;
