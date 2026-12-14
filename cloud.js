@@ -74,6 +74,13 @@
     renderMyChoices();
   }
   renderVisibility();
+  // Убираем общий фильтр из раздела голосования, оставляя отдельные номинации.
+  const originalRenderChips = renderChips;
+  renderChips = function(){
+    originalRenderChips();
+    document.querySelector('#chips .chip')?.remove();
+  };
+  renderChips();
   // Администратор может перейти к добавлению прямо из карточки номинации.
   const renderNominationCards = renderNominations;
   renderNominations = function(){
