@@ -136,6 +136,26 @@
       if(refreshAgain){refreshAgain=false; setTimeout(()=>refresh().catch(problem),0);}
     }
   }
+  // После голосования обновляем только небольшие данные голосов, без повторной загрузки фотографий.
+  async function refreshVotes(){
+    const currentUser = user;
+    if (!currentUser) return;
+    const requests = [client.from('award_votes').select('nomination_id,candidate_id')];
+    if (admin) requests.push(client.rpc('award_vote_totals'));
+    const results = await Promise.all(requests);
+    for (const result of results) if (result.error) throw result.error;
+    if (user?.id !== currentUser.id) return;
+    userVotes = Object.fromEntries(results[0].data.map(v => [v.nomination_id, v.candidate_id]));
+    if (admin) {
+      const totals = Object.fromEntries(results[1].data.map(x => [x.candidate_id, Number(x.votes)]));
+      data.candidates.forEach(c => { c.votes = totals[c.id] || 0; });
+    }
+    renderVisibility(); renderAll();
+  }
+  const resultsEyebrow = document.querySelector('#results .eyebrow');
+  if (resultsEyebrow) resultsEyebrow.textContent = '03 — Результаты для администраторов';
+  const resultsText = document.querySelector('#results .section-head p');
+  if (resultsText) resultsText.textContent = 'Обновляются после твоего голосования или обновления страницы.';
   const originalVote=window.onVoteClick;
   window.onVoteClick=(event,id)=>{
     if(!client){ toast('⚠ Не удалось подключить сервис голосования'); return; }
@@ -151,13 +171,13 @@
       if(pendingVote.action==='revoke') result=await client.from('award_votes').delete().eq('user_id',user.id).eq('nomination_id',c.nominationId);
       else result=await client.from('award_votes').upsert({user_id:user.id,nomination_id:c.nominationId,candidate_id:c.id},{onConflict:'user_id,nomination_id'});
       if(result.error) throw result.error;
-      closeModal('voteModal'); pendingVote=null; await refresh(); toast('✓ Голос сохранён');
+      closeModal('voteModal'); pendingVote=null; toast('✓ Голос сохранён');
+      try { await refreshVotes(); } catch(err) { console.error(err); toast('Голос сохранён, но данные не обновились. Обновите страницу.'); }
     } finally { button.disabled=false; }
   });
   async function openCloudAdmin(){
     if(!client) throw new Error('Supabase unavailable');
     if(!user){ toast('Сначала войдите через Google'); return; }
-    await refresh();
     if(!admin){ toast('У этого аккаунта пока нет прав администратора'); return; }
     delete document.getElementById('candForm').dataset.targetNomination;
     renderAdmin(); openModal('adminModal');
@@ -221,12 +241,16 @@
     user=sessionData.session?.user||null;
     await refresh();
     client.auth.onAuthStateChange((_event,session)=>{
-      user=session?.user||null;
-      admin=false; isAdmin=false; userVotes={}; updateAuth(); renderVisibility(); renderAll();
+      const nextUser=session?.user||null;
+      if ((user?.id || null) === (nextUser?.id || null)) { user=nextUser; return; }
+      user=nextUser;
+      admin=false; isAdmin=false; userVotes={};
+      data.candidates.forEach(c => { c.votes = 0; });
+      updateAuth(); renderVisibility(); renderAll();
       if (!user) closeModal('adminModal');
       setTimeout(()=>refresh().catch(problem),0);
     });
-    setInterval(()=>refresh().catch(problem),30000);
+    // Большие изображения не перезапрашиваются каждые 30 секунд.
   }
   init().catch(problem);
 })();
