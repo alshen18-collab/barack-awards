@@ -175,6 +175,48 @@
       const row=data.nominations[index]; if(row) bindPhoto(card.querySelector('.nom-cover img'),'nominations',row.id);
     });
   };
+  function drawFeatured(){
+    for (const [position,sectionId,label] of [['top','featuredTop','Титул 1'],['bottom','featuredBottom','Титул 2']]) {
+      const section=document.getElementById(sectionId), slot=section.querySelector('.featured-slot');
+      const nomination=data.nominations.find(n=>n.featuredPosition===position);
+      slot.replaceChildren(); section.hidden=!nomination;
+      if (!nomination) continue;
+      const card=document.createElement('button'); card.type='button'; card.className='featured-card';
+      const image=document.createElement('img'); image.alt=''; image.loading='lazy';
+      const info=document.createElement('div'); info.className='featured-info';
+      const eyebrow=document.createElement('div'); eyebrow.className='featured-label'; eyebrow.textContent=label;
+      const title=document.createElement('h2'); title.textContent=(nomination.icon ? nomination.icon+' ' : '')+nomination.title;
+      const description=document.createElement('p'); description.textContent=nomination.desc || '';
+      const link=document.createElement('span'); link.className='featured-link'; link.textContent='Перейти к кандидатам →';
+      info.append(eyebrow,title,description,link); card.append(image,info); slot.append(card);
+      card.addEventListener('click',()=>{filterNom(nomination.id);document.getElementById('voting').scrollIntoView({behavior:'smooth'});});
+      bindPhoto(image,'nominations',nomination.id);
+    }
+  }
+  const renderNominationCardsWithPhotos = renderNominations;
+  renderNominations = function(){
+    renderNominationCardsWithPhotos();
+    document.querySelectorAll('#nomsGrid .nom-card').forEach((card,index)=>{
+      if(data.nominations[index]?.featuredPosition) card.remove();
+    });
+    const grid=document.getElementById('nomsGrid');
+    if(data.nominations.length && !grid.querySelector('.nom-card'))
+      grid.innerHTML='<div class="empty" style="grid-column:1/-1"><p>Других номинаций пока нет.</p></div>';
+    drawFeatured();
+  };
+  const votingDeadline=Date.parse('2026-12-31T07:00:00Z');
+  const votingClosed=()=>Date.now()>=votingDeadline;
+  function updateDeadlineUI(){
+    const closed=votingClosed();
+    document.querySelector('#voting .eyebrow').textContent=closed?'02 — Голосование завершено':'02 — Голосование открыто';
+    document.querySelector('#voting .section-head p').textContent=closed?'Голосование завершилось 31 декабря в 12:00 по Тюмени.':'Один голос на номинацию. Изменить или отменить его можно до 31 декабря, 12:00 по Тюмени.';
+    document.querySelectorAll('#candsGrid .vote-btn').forEach(button=>{
+      button.disabled=closed;
+      if(closed) button.textContent='Голосование завершено';
+    });
+  }
+  let wasClosed=votingClosed();
+  setInterval(()=>{const closed=votingClosed();if(closed!==wasClosed){wasClosed=closed;renderCandidates();}},15000);
   const renderCandidateCards = renderCandidates;
   renderCandidates = function(){
     renderCandidateCards();
@@ -182,6 +224,7 @@
       const id=card.id.startsWith('card-') ? card.id.slice(5) : '';
       bindPhoto(card.querySelector('.cand-photo img'),'candidates',id);
     });
+    updateDeadlineUI();
   };
   const renderResultsWithPhotos = renderResults;
   renderResults = function(){
@@ -207,6 +250,12 @@
       catch(err){console.error(err);toast('Не удалось загрузить фото. Повторите попытку.');}
     };
   }
+  const editNomWithPhoto=window.editNom;
+  window.editNom=async id=>{
+    await editNomWithPhoto(id);
+    if(document.getElementById('nomId').value===id)
+      document.getElementById('nomFeature').value=nomById(id)?.featuredPosition||'';
+  };
   document.getElementById('existingCandidate').addEventListener('change',event=>{
     const select=event.currentTarget, id=select.value;
     if(!id || photoCache.has(photoKey('candidates',id))) return;
@@ -221,7 +270,7 @@
     refreshing=true;
     const currentUser=user;
     try {
-      const requests = [client.from('award_nominations').select('id,title,icon,description,created_at').order('created_at'), client.from('award_candidates').select('id,nomination_id,name,description,social,created_at').order('created_at')];
+      const requests = [client.from('award_nominations').select('id,title,icon,description,featured_position,created_at').order('created_at'), client.from('award_candidates').select('id,nomination_id,name,description,social,created_at').order('created_at')];
       if(currentUser) requests.push(client.from('award_votes').select('nomination_id,candidate_id'), client.from('award_admins').select('user_id').eq('user_id',currentUser.id).maybeSingle());
       const results=await Promise.all(requests);
       for(const result of results) if(result.error) throw result.error;
@@ -234,7 +283,7 @@
         if (user?.id !== currentUser.id) {refreshAgain=true; return;}
         totals=Object.fromEntries(result.data.map(x=>[x.candidate_id,Number(x.votes)]));
       }
-      data.nominations=results[0].data.map(n=>({id:n.id,title:n.title,icon:n.icon,desc:n.description,image:photoCache.get(photoKey('nominations',n.id)) ?? blankPhoto}));
+      data.nominations=results[0].data.map(n=>({id:n.id,title:n.title,icon:n.icon,desc:n.description,featuredPosition:n.featured_position,image:photoCache.get(photoKey('nominations',n.id)) ?? blankPhoto}));
       data.candidates=results[1].data.map(c=>({id:c.id,nominationId:c.nomination_id,name:c.name,desc:c.description,image:photoCache.get(photoKey('candidates',c.id)) ?? blankPhoto,social:c.social,votes:totals[c.id]||0}));
       const existing = document.getElementById('existingCandidate');
       const selected = existing.value;
@@ -271,18 +320,23 @@
   if (resultsText) resultsText.textContent = 'Обновляются после твоего голосования или обновления страницы.';
   const originalVote=window.onVoteClick;
   window.onVoteClick=(event,id)=>{
+    if(votingClosed()){toast('Голосование завершено');updateDeadlineUI();return;}
     if(!client){ toast('⚠ Не удалось подключить сервис голосования'); return; }
     if(!user){ toast('Войдите через Google, чтобы проголосовать'); return; }
     originalVote(event,id);
   };
   capture(document.getElementById('voteConfirmBtn'),'click',async()=>{
     if(!user || !pendingVote) return;
+    if(votingClosed()){closeModal('voteModal');pendingVote=null;toast('Голосование завершено');updateDeadlineUI();return;}
     const c=candById(pendingVote.candId); if(!c) return;
     const button=document.getElementById('voteConfirmBtn'); button.disabled=true;
     try {
       let result;
       if(pendingVote.action==='revoke') result=await client.from('award_votes').delete().eq('user_id',user.id).eq('nomination_id',c.nominationId);
       else result=await client.from('award_votes').upsert({user_id:user.id,nomination_id:c.nominationId,candidate_id:c.id},{onConflict:'user_id,nomination_id'});
+      if(result.error && result.error.message?.includes('Голосование завершено')) {
+        closeModal('voteModal'); pendingVote=null; toast('Голосование завершено'); updateDeadlineUI(); return;
+      }
       if(result.error) throw result.error;
       closeModal('voteModal'); pendingVote=null; toast('✓ Голос сохранён');
       try { await refreshVotes(); } catch(err) { console.error(err); toast('Голос сохранён, но данные не обновились. Обновите страницу.'); }
@@ -301,8 +355,9 @@
   capture(document.getElementById('nomForm'),'submit',async()=>{
     requireAdmin();
     const id=$('#nomId').value;
-    const record={title:$('#nomTitle').value.trim(),icon:$('#nomIcon').value.trim()||'🏆',description:$('#nomDesc').value.trim(),image_url:$('#nomImageUrl').value.trim()};
+    const record={title:$('#nomTitle').value.trim(),icon:$('#nomIcon').value.trim()||'🏆',description:$('#nomDesc').value.trim(),image_url:$('#nomImageUrl').value.trim(),featured_position:$('#nomFeature').value || null};
     const result=id ? await client.from('award_nominations').update(record).eq('id',id) : await client.from('award_nominations').insert(record);
+    if(result.error?.code==='23505') {toast('Этот титул уже назначен другой номинации');return;}
     if(result.error) throw result.error;
     updatePhotoCache('nominations',id,record.image_url);
     resetNomForm(); await refresh(); renderAdmin(); toast('✓ Номинация сохранена');
