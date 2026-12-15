@@ -10,7 +10,7 @@ const DEFAULT_DATA = {
     title: 'BARAK AWARDS',
     year: '2026',
     sub: 'Локальная церемония награждения BARAK AWARDS. Номинации и кандидаты скоро появятся — следите за обновлениями!',
-    date: '2026-12-30T21:00'
+    date: '2027-01-02T17:00'
   },
   nominations: [],
   candidates: []
@@ -26,7 +26,7 @@ function loadData(){
 }
 let data = loadData();
 // Обновляем прежнюю стандартную дату, сохраняя номинации и остальные данные.
-if (data.event && ['2026-12-31T20:00:00', '2026-12-31T20:00'].includes(data.event.date)) {
+if (data.event && ['2026-12-31T20:00:00', '2026-12-31T20:00', '2026-12-30T21:00', '2026-12-30T21:00:00'].includes(data.event.date)) {
   data.event.date = DEFAULT_DATA.event.date;
   localStorage.setItem(LS_DATA, JSON.stringify(data));
 }
