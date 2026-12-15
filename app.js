@@ -32,7 +32,7 @@ if (data.event && ['2026-12-31T20:00:00', '2026-12-31T20:00', '2026-12-30T21:00'
 }
 let userVotes = {};
 try{ userVotes = JSON.parse(localStorage.getItem(LS_VOTES) || '{}'); }catch(e){ userVotes = {}; }
-let activeNom = 'all';
+let activeNom = null;
 let searchQ = '';
 let sortMode = 'votes';
 let isAdmin = false;
@@ -137,6 +137,16 @@ window.filterNom = (id)=>{ activeNom = id; renderChips(); renderCandidates(); };
 
 /* ---------- RENDER: CANDIDATES ---------- */
 function renderCandidates(){
+  const empty = $('#emptyState');
+  if (activeNom === null) {
+    $('#candsGrid').innerHTML = '';
+    empty.hidden = false;
+    empty.querySelector('h3').textContent = 'Выбери номинацию';
+    empty.querySelector('p').textContent = 'Нажми на номинацию выше, чтобы увидеть её кандидатов.';
+    return;
+  }
+  empty.querySelector('h3').textContent = 'Никого не нашлось';
+  empty.querySelector('p').textContent = 'Попробуй другой запрос или выбери другую номинацию.';
   let list = [...data.candidates];
   if(activeNom!=='all') list = list.filter(c=>c.nominationId===activeNom);
   if(searchQ) list = list.filter(c=> (c.name+' '+(c.desc||'')+' '+(c.social||'')).toLowerCase().includes(searchQ.toLowerCase()));

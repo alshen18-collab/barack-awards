@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=titles1">
+<link rel="stylesheet" href="style.css?v=titles2">
 </head>
 <body>
 <div class="bg-glow bg-glow-1"></div>
@@ -80,9 +80,10 @@
         <h2>Номинации <span class="grad">2026</span></h2>
         <p>Каждая номинация — отдельная битва за корону. Нажми на номинацию, чтобы сразу перейти к голосованию в ней.</p>
       </div>
-      <button class="btn btn-ghost" onclick="filterNom('all');document.getElementById('voting').scrollIntoView({behavior:'smooth'})">Все номинации →</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('voting').scrollIntoView({behavior:'smooth'})">Перейти к голосованию →</button>
     </div>
     <div class="noms-grid" id="nomsGrid"></div>
+    <div class="featured-section" id="featuredBottom" hidden><div class="featured-slot"></div></div>
   </div>
 </section>
 
@@ -133,7 +134,7 @@
   </div>
 </section>
 
-<section class="section featured-section" id="featuredBottom" hidden><div class="container featured-slot"></div></section>
+
 
 <footer class="footer">
   <div class="container footer-inner">
@@ -275,7 +276,7 @@
 <div class="toast-wrap" id="toastWrap"></div>
 <canvas id="confettiCanvas"></canvas>
 
-<script src="app.js?v=votingdeadline1"></script>
+<script src="app.js?v=choosecategory1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="cloud.js?v=titles1"></script>
 </body>
