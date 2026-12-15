@@ -102,13 +102,126 @@
       card.appendChild(button);
     });
   };
+  // Изображения читаем по одному и только когда карточка приближается к экрану.
+  const blankPhoto = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E';
+  const photoCache = new Map(), photoPending = new Map(), photoVersions = new Map();
+  const photoQueue = []; let photoActive = 0;
+  function photoKey(kind,id){ return kind + ':' + id; }
+  function applyPhotoToData(kind,id,value){
+    const row = (kind === 'nominations' ? data.nominations : data.candidates).find(x => x.id === id);
+    if (row) row.image = value;
+  }
+  function nextPhoto(){
+    while(photoActive < 2 && photoQueue.length){
+      const task=photoQueue.shift(); photoActive++;
+      (async()=>{
+        const controller=new AbortController();
+        const timer=setTimeout(()=>controller.abort(),20000);
+        try {
+          const result=await client.from('award_'+task.kind).select('image_url').eq('id',task.id).maybeSingle().abortSignal(controller.signal);
+          if(result.error) throw result.error;
+          if(!result.data) throw new Error('Запись не найдена');
+          const value = result.data.image_url || '';
+          if ((photoVersions.get(task.key)||0) === task.version) {
+            photoCache.set(task.key,value); applyPhotoToData(task.kind,task.id,value);
+            task.resolve(value);
+          } else task.resolve(photoCache.get(task.key) || '');
+        } finally {clearTimeout(timer);}
+      })().catch(task.reject).finally(()=>{photoActive--; photoPending.delete(task.key); nextPhoto();});
+    }
+  }
+  function getPhoto(kind,id){
+    const key=photoKey(kind,id);
+    if(photoCache.has(key)) return Promise.resolve(photoCache.get(key));
+    if(photoPending.has(key)) return photoPending.get(key);
+    const promise = new Promise((resolve,reject)=>{
+      photoQueue.push({kind,id,key,version:photoVersions.get(key)||0,resolve,reject});
+    });
+    photoPending.set(key,promise); nextPhoto(); return promise;
+  }
+  function updatePhotoCache(kind,id,value){
+    if(!id) return;
+    const key=photoKey(kind,id);
+    photoVersions.set(key,(photoVersions.get(key)||0)+1);
+    photoCache.set(key,value || ''); applyPhotoToData(kind,id,value || '');
+  }
+  const photoObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(!entry.isIntersecting) return;
+      const img=entry.target;
+      photoObserver.unobserve(img);
+      getPhoto(img.dataset.photoKind,img.dataset.photoId).then(value=>{
+        if(img.isConnected && img.dataset.photoId) img.src=value || blankPhoto;
+      }).catch(err=>{
+        console.error('Ошибка загрузки фото:',err);
+        const attempts=Number(img.dataset.photoAttempts||0)+1; img.dataset.photoAttempts=String(attempts);
+        if(attempts<2 && img.isConnected) setTimeout(()=>{if(img.isConnected)photoObserver.observe(img);},15000);
+      });
+    });
+  },{rootMargin:'250px'}) : null;
+  function bindPhoto(img,kind,id){
+    if(!img || !id) return;
+    img.dataset.photoKind=kind; img.dataset.photoId=id;
+    const key=photoKey(kind,id);
+    if(photoCache.has(key)) {img.src=photoCache.get(key)||blankPhoto; return;}
+    img.src=blankPhoto;
+    if(photoObserver) photoObserver.observe(img);
+    else getPhoto(kind,id).then(value=>{if(img.isConnected)img.src=value||blankPhoto;}).catch(console.error);
+  }
+  const renderNominationsWithAdmin = renderNominations;
+  renderNominations = function(){
+    renderNominationsWithAdmin();
+    document.querySelectorAll('#nomsGrid .nom-card').forEach((card,index)=>{
+      const row=data.nominations[index]; if(row) bindPhoto(card.querySelector('.nom-cover img'),'nominations',row.id);
+    });
+  };
+  const renderCandidateCards = renderCandidates;
+  renderCandidates = function(){
+    renderCandidateCards();
+    document.querySelectorAll('#candsGrid .cand-card').forEach(card=>{
+      const id=card.id.startsWith('card-') ? card.id.slice(5) : '';
+      bindPhoto(card.querySelector('.cand-photo img'),'candidates',id);
+    });
+  };
+  const renderResultsWithPhotos = renderResults;
+  renderResults = function(){
+    renderResultsWithPhotos();
+    if(!admin) return;
+    document.querySelectorAll('#resultsGrid .result-card').forEach((card,index)=>{
+      const n=data.nominations[index]; if(!n)return;
+      const rows=[...data.candidates.filter(c=>c.nominationId===n.id)].sort((a,b)=>b.votes-a.votes).slice(0,3);
+      card.querySelectorAll('.result-row img').forEach((img,i)=>{if(rows[i])bindPhoto(img,'candidates',rows[i].id);});
+    });
+  };
+  const renderMyChoicesWithPhotos = renderMyChoices;
+  renderMyChoices = function(){
+    renderMyChoicesWithPhotos();
+    const chosen=data.nominations.map(n=>candById(userVotes[n.id])).filter(Boolean);
+    mySection.querySelectorAll('.my-choice').forEach((card,i)=>{if(chosen[i])bindPhoto(card.querySelector('img'),'candidates',chosen[i].id);});
+  };
+  // Перед редактированием и копированием загружаем исходное фото, чтобы не стереть его.
+  for(const [handler,kind] of [['editNom','nominations'],['editCand','candidates']]){
+    const original=window[handler];
+    window[handler]=async id=>{
+      try {await getPhoto(kind,id); if(user && admin) original(id);}
+      catch(err){console.error(err);toast('Не удалось загрузить фото. Повторите попытку.');}
+    };
+  }
+  document.getElementById('existingCandidate').addEventListener('change',event=>{
+    const select=event.currentTarget, id=select.value;
+    if(!id || photoCache.has(photoKey('candidates',id))) return;
+    event.stopImmediatePropagation();
+    getPhoto('candidates',id).then(()=>{
+      if(select.value===id) select.dispatchEvent(new Event('change',{bubbles:true}));
+    }).catch(err=>{console.error(err);if(select.value===id)select.value='';toast('Не удалось загрузить фото кандидата');});
+  },true);
   async function refresh(){
     if(!client) return;
     if(refreshing){refreshAgain=true; return;}
     refreshing=true;
     const currentUser=user;
     try {
-      const requests = [client.from('award_nominations').select('*').order('created_at'), client.from('award_candidates').select('*').order('created_at')];
+      const requests = [client.from('award_nominations').select('id,title,icon,description,created_at').order('created_at'), client.from('award_candidates').select('id,nomination_id,name,description,social,created_at').order('created_at')];
       if(currentUser) requests.push(client.from('award_votes').select('nomination_id,candidate_id'), client.from('award_admins').select('user_id').eq('user_id',currentUser.id).maybeSingle());
       const results=await Promise.all(requests);
       for(const result of results) if(result.error) throw result.error;
@@ -121,8 +234,8 @@
         if (user?.id !== currentUser.id) {refreshAgain=true; return;}
         totals=Object.fromEntries(result.data.map(x=>[x.candidate_id,Number(x.votes)]));
       }
-      data.nominations=results[0].data.map(n=>({id:n.id,title:n.title,icon:n.icon,desc:n.description,image:n.image_url}));
-      data.candidates=results[1].data.map(c=>({id:c.id,nominationId:c.nomination_id,name:c.name,desc:c.description,image:c.image_url,social:c.social,votes:totals[c.id]||0}));
+      data.nominations=results[0].data.map(n=>({id:n.id,title:n.title,icon:n.icon,desc:n.description,image:photoCache.get(photoKey('nominations',n.id)) ?? blankPhoto}));
+      data.candidates=results[1].data.map(c=>({id:c.id,nominationId:c.nomination_id,name:c.name,desc:c.description,image:photoCache.get(photoKey('candidates',c.id)) ?? blankPhoto,social:c.social,votes:totals[c.id]||0}));
       const existing = document.getElementById('existingCandidate');
       const selected = existing.value;
       existing.replaceChildren(new Option('Новый кандидат — заполнить вручную', ''));
@@ -191,6 +304,7 @@
     const record={title:$('#nomTitle').value.trim(),icon:$('#nomIcon').value.trim()||'🏆',description:$('#nomDesc').value.trim(),image_url:$('#nomImageUrl').value.trim()};
     const result=id ? await client.from('award_nominations').update(record).eq('id',id) : await client.from('award_nominations').insert(record);
     if(result.error) throw result.error;
+    updatePhotoCache('nominations',id,record.image_url);
     resetNomForm(); await refresh(); renderAdmin(); toast('✓ Номинация сохранена');
   });
   document.getElementById('existingCandidate').addEventListener('change', event => {
@@ -221,6 +335,7 @@
     // Не позволяем переносить кандидата с уже поданными голосами между номинациями.
     const result=id ? await client.from('award_candidates').update(record).eq('id',id) : await client.from('award_candidates').insert(record);
     if(result.error) throw result.error;
+    updatePhotoCache('candidates',id,record.image_url);
     delete document.getElementById('candForm').dataset.targetNomination;
     resetCandForm(); await refresh(); renderAdmin(); toast('✓ Кандидат сохранён');
   });
