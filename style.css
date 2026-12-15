@@ -260,3 +260,11 @@ body:not(.show-admin-results) .progress-wrap{display:none!important}
 .my-choice-category{color:var(--gold);font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .my-choice h3{margin:8px 0;color:var(--text);font-family:'Syne',sans-serif;font-size:22px}
 .my-choice-hint{color:var(--muted);font-size:14px}
+
+/* Центрируем каждый ряд карточек, включая неполный последний ряд. */
+.cands-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+.cands-grid .cand-card{flex:0 0 calc((100% - 44px)/3);min-width:0}
+@media(max-width:991px){.cands-grid .cand-card{flex-basis:calc((100% - 22px)/2)}}
+@media(max-width:650px){.cands-grid .cand-card{flex-basis:100%}}
+/* Скрыта только плашка «Все номинации» среди фильтров голосования. */
+#chips .chip[onclick="filterNom('all')"]{display:none}
