@@ -286,3 +286,9 @@ body:not(.show-admin-results) .progress-wrap{display:none!important}
 
 /* Светлая обложка и читаемый текст титула 1. */
 #featuredTop .featured-info{text-shadow:0 2px 12px rgba(0,0,0,.9)}
+
+/* До двух одинаковых титульных карточек рядом; на телефонах — друг под другом. */
+#featuredTop .featured-slot{display:flex;gap:22px}
+#featuredTop .featured-card{flex:1 1 0;min-width:0;width:auto}
+#featuredTop .featured-card h2{font-size:clamp(32px,4vw,56px);overflow-wrap:anywhere}
+@media(max-width:700px){#featuredTop .featured-slot{flex-direction:column}#featuredTop .featured-card{width:100%;flex:auto}}

@@ -176,21 +176,21 @@
     });
   };
   function drawFeatured(){
-    for (const [position,sectionId,label] of [['top','featuredTop','Титул 1'],['bottom','featuredBottom','Титул 2']]) {
+    for (const [position,sectionId] of [['top','featuredTop'],['bottom','featuredBottom']]) {
       const section=document.getElementById(sectionId), slot=section.querySelector('.featured-slot');
-      const nomination=data.nominations.find(n=>n.featuredPosition===position);
-      slot.replaceChildren(); section.hidden=!nomination;
-      if (!nomination) continue;
-      const card=document.createElement('button'); card.type='button'; card.className='featured-card';
-      const image=document.createElement('img'); image.alt=''; image.loading='lazy';
-      const info=document.createElement('div'); info.className='featured-info';
-      const eyebrow=document.createElement('div'); eyebrow.className='featured-label'; eyebrow.textContent=label;
-      const title=document.createElement('h2'); title.textContent=(nomination.icon ? nomination.icon+' ' : '')+nomination.title;
-      const description=document.createElement('p'); description.textContent=nomination.desc || '';
-      const link=document.createElement('span'); link.className='featured-link'; link.textContent='Перейти к кандидатам →';
-      info.append(eyebrow,title,description,link); card.append(image,info); slot.append(card);
-      card.addEventListener('click',()=>{filterNom(nomination.id);document.getElementById('voting').scrollIntoView({behavior:'smooth'});});
-      bindPhoto(image,'nominations',nomination.id);
+      const nominations=data.nominations.filter(n=>n.featuredPosition===position);
+      slot.replaceChildren(); section.hidden=nominations.length===0;
+      for (const nomination of nominations) {
+        const card=document.createElement('button'); card.type='button'; card.className='featured-card';
+        const image=document.createElement('img'); image.alt=''; image.loading='lazy';
+        const info=document.createElement('div'); info.className='featured-info';
+        const title=document.createElement('h2'); title.textContent=(nomination.icon ? nomination.icon+' ' : '')+nomination.title;
+        const description=document.createElement('p'); description.textContent=nomination.desc || '';
+        const link=document.createElement('span'); link.className='featured-link'; link.textContent='Перейти к кандидатам →';
+        info.append(title,description,link); card.append(image,info); slot.append(card);
+        card.addEventListener('click',()=>{filterNom(nomination.id);document.getElementById('voting').scrollIntoView({behavior:'smooth'});});
+        bindPhoto(image,'nominations',nomination.id);
+      }
     }
   }
   const renderNominationCardsWithPhotos = renderNominations;
@@ -357,7 +357,8 @@
     const id=$('#nomId').value;
     const record={title:$('#nomTitle').value.trim(),icon:$('#nomIcon').value.trim()||'🏆',description:$('#nomDesc').value.trim(),image_url:$('#nomImageUrl').value.trim(),featured_position:$('#nomFeature').value || null};
     const result=id ? await client.from('award_nominations').update(record).eq('id',id) : await client.from('award_nominations').insert(record);
-    if(result.error?.code==='23505') {toast('Этот титул уже назначен другой номинации');return;}
+    if(result.error?.message?.includes('top_feature_limit')) {toast('Сверху можно разместить только две номинации');return;}
+    if(result.error?.code==='23505') {toast('Нижний титул уже назначен другой номинации');return;}
     if(result.error) throw result.error;
     updatePhotoCache('nominations',id,record.image_url);
     resetNomForm(); await refresh(); renderAdmin(); toast('✓ Номинация сохранена');

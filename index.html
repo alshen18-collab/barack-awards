@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=titles2">
+<link rel="stylesheet" href="style.css?v=twotop1">
 </head>
 <body>
 <div class="bg-glow bg-glow-1"></div>
@@ -191,11 +191,11 @@
         <label>Расположение номинации
           <select id="nomFeature">
             <option value="">Обычная номинация</option>
-            <option value="top">Титул 1 — крупно сверху</option>
-            <option value="bottom">Титул 2 — крупно снизу</option>
+            <option value="top">Верхний блок — до двух номинаций</option>
+            <option value="bottom">Нижний блок — одна номинация</option>
           </select>
         </label>
-        <p class="hint">Для каждого титула можно выбрать только одну номинацию. Чтобы заменить её, сначала сделайте прежнюю обычной.</p>
+        <p class="hint">Сверху — до двух номинаций, снизу — одна. Чтобы освободить место, сделайте прежнюю номинацию обычной.</p>
         <label>Описание<textarea id="nomDesc" rows="2" placeholder="За что дают эту награду?"></textarea></label>
         <label>Фото / обложка (URL)<input id="nomImageUrl" placeholder="https://..."></label>
         <label class="upload">📷 Или загрузить фото с устройства
@@ -278,6 +278,6 @@
 
 <script src="app.js?v=choosecategory1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="cloud.js?v=titles1"></script>
+<script src="cloud.js?v=twotop1"></script>
 </body>
 </html>
