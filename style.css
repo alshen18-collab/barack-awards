@@ -14,7 +14,6 @@ img{max-width:100%;display:block}
 .container{max-width:1240px;margin:0 auto;padding:0 24px}
 ::selection{background:var(--pink);color:#fff}
 
-/* BG */
 .bg-glow{position:fixed;border-radius:50%;filter:blur(110px);pointer-events:none;z-index:0;opacity:.55}
 .bg-glow-1{width:560px;height:560px;background:#ff2e9a;top:-180px;left:-120px;opacity:.28}
 .bg-glow-2{width:520px;height:520px;background:#7c3aed;top:30%;right:-180px;opacity:.32}
@@ -23,7 +22,6 @@ img{max-width:100%;display:block}
 .star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 3s infinite ease-in-out}
 @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.95;transform:scale(1.25)}}
 
-/* HEADER */
 .header{position:sticky;top:0;z-index:50;backdrop-filter:blur(18px);background:rgba(7,3,13,.78);border-bottom:1px solid var(--line)}
 .header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
 .logo{display:flex;align-items:center;gap:10px;font-family:'Unbounded',sans-serif;font-weight:900;letter-spacing:.02em;font-size:20px}
@@ -38,7 +36,6 @@ img{max-width:100%;display:block}
 .mobile-nav.open{display:flex}
 .mobile-nav a{font-weight:600}
 
-/* BUTTONS */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px;transition:.22s;white-space:nowrap}
 .btn-primary{background:linear-gradient(90deg,var(--pink),#ff5e3a);color:#fff;box-shadow:0 10px 30px rgba(255,46,154,.4)}
 .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(255,46,154,.55)}
@@ -55,7 +52,6 @@ img{max-width:100%;display:block}
 .link-btn{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:14px}
 .link-btn:hover{color:#fff}
 
-/* HERO */
 .hero{position:relative;z-index:1;text-align:center;padding:64px 0 40px;overflow:hidden}
 .hero-badge{display:inline-block;padding:9px 20px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,46,154,.1);color:var(--pink2);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .hero-title{font-family:'Unbounded',sans-serif;line-height:.92;margin:26px 0 20px;text-transform:uppercase}
@@ -77,12 +73,10 @@ img{max-width:100%;display:block}
 .hstat span{font-size:13px;color:var(--muted)}
 .hero-ring{margin-top:44px;font-family:'Unbounded',sans-serif;font-weight:800;letter-spacing:.3em;color:rgba(255,255,255,.14);font-size:clamp(18px,4vw,34px);white-space:nowrap;overflow:hidden}
 
-/* MARQUEE */
 .marquee{background:linear-gradient(90deg,var(--pink),var(--purple),var(--gold));padding:12px 0;overflow:hidden;transform:rotate(-.6deg) scale(1.02);position:relative;z-index:2}
 .marquee-track{display:flex;gap:36px;white-space:nowrap;font-family:'Unbounded',sans-serif;font-weight:800;color:#fff;animation:marquee 22s linear infinite;width:max-content}
 @keyframes marquee{to{transform:translateX(-50%)}}
 
-/* SECTIONS */
 .section{position:relative;z-index:1;padding:84px 0}
 .section-dark{background:linear-gradient(180deg,rgba(139,92,246,.07),rgba(255,46,154,.04));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:36px;flex-wrap:wrap}
@@ -91,7 +85,6 @@ img{max-width:100%;display:block}
 .section-head p{color:var(--muted);max-width:620px;margin-top:12px}
 .grad{color:var(--gold);font-family:'Syne',sans-serif}
 
-/* NOMINATIONS */
 .noms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px}
 .nom-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:.25s;cursor:pointer;position:relative}
 .nom-card:hover{transform:translateY(-6px);border-color:var(--line2);box-shadow:var(--shadow)}
@@ -109,7 +102,6 @@ img{max-width:100%;display:block}
 .nom-leader img{width:28px;height:28px;border-radius:50%;object-fit:cover}
 .nom-leader b{color:var(--gold2)}
 
-/* TOOLBAR */
 .toolbar{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px;align-items:center}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font-weight:600;font-size:14px;transition:.2s}
@@ -121,7 +113,6 @@ img{max-width:100%;display:block}
 .search input::placeholder{color:var(--muted2)}
 select{background:var(--card);color:#fff;border:1px solid var(--line);border-radius:999px;padding:11px 16px;font-size:14px;outline:none}
 
-/* CANDIDATES */
 .cands-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
 .cand-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:.25s;position:relative;display:flex;flex-direction:column}
 .cand-card:hover{transform:translateY(-6px);border-color:var(--line2);box-shadow:var(--shadow)}
@@ -148,7 +139,6 @@ select{background:var(--card);color:#fff;border:1px solid var(--line);border-rad
 .empty-icon{font-size:52px;margin-bottom:12px}
 .empty h3{color:#fff;font-family:'Syne',sans-serif;font-size:26px;margin-bottom:8px}
 
-/* RESULTS */
 .results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px}
 .result-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
 .result-card h3{font-family:'Syne',sans-serif;font-size:20px;margin-bottom:16px;display:flex;gap:10px;align-items:center}
@@ -161,11 +151,9 @@ select{background:var(--card);color:#fff;border:1px solid var(--line);border-rad
 .result-row .r-pct{font-family:'Unbounded',sans-serif;font-weight:800;color:var(--gold2);font-size:16px}
 .crown{font-size:18px}
 
-/* FOOTER */
 .footer{border-top:1px solid var(--line);padding:36px 0;position:relative;z-index:1}
 .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px}
 
-/* MODALS */
 .modal{position:fixed;inset:0;background:rgba(3,1,7,.82);backdrop-filter:blur(8px);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
 .modal[hidden]{display:none}
 .modal-card{background:var(--card2);border:1px solid var(--line);border-radius:24px;padding:32px;width:100%;max-width:640px;position:relative;box-shadow:var(--shadow);margin:auto 0}
@@ -181,7 +169,6 @@ select{background:var(--card);color:#fff;border:1px solid var(--line);border-rad
 .modal-card input[type=password]{width:100%;margin-top:18px}
 .modal-actions{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
 
-/* FORMS */
 input,textarea,select{font-family:inherit}
 .modal-card input,.modal-card textarea,.modal-card select,.form-card input,.form-card textarea,.form-card select{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;outline:none;margin-top:6px}
 .modal-card input:focus,.form-card input:focus,.form-card textarea:focus,.form-card select:focus{border-color:var(--pink)}
@@ -196,7 +183,6 @@ input,textarea,select{font-family:inherit}
 .preview{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin:4px 0 14px;border:1px solid var(--line)}
 .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 
-/* ADMIN */
 .admin-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;align-items:flex-start}
 .admin-head h3{margin:0}
 .admin-head-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -216,7 +202,6 @@ input,textarea,select{font-family:inherit}
 .icon-btn:hover{background:rgba(255,46,154,.25)}
 .icon-btn.danger:hover{background:rgba(255,60,60,.3)}
 
-/* TOAST */
 .toast-wrap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:10px;align-items:center;width:min(92vw,480px)}
 .toast{background:#1e1032;border:1px solid var(--line2);color:#fff;padding:14px 20px;border-radius:14px;box-shadow:var(--shadow);font-weight:600;font-size:15px;animation:toastIn .3s ease;text-align:center}
 @keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -240,14 +225,11 @@ input,textarea,select{font-family:inherit}
   text-shadow: none;
 }
 
-/* Атрибут hidden должен скрывать элементы даже при стилях кнопок и вкладок. */
 [hidden]{display:none!important}
 
-/* Цвета раскрытых списков: браузеры могут рисовать меню отдельно от поля. */
 select{color-scheme:dark}
 select option,select optgroup{background-color:#1a0f2e;color:#fff7fb}
 
-/* Общие результаты показываются только в режиме проверенного администратора. */
 body:not(.show-admin-results) #results,
 body:not(.show-admin-results) a[href="#results"],
 body:not(.show-admin-results) .nom-leader,
@@ -261,15 +243,12 @@ body:not(.show-admin-results) .progress-wrap{display:none!important}
 .my-choice h3{margin:8px 0;color:var(--text);font-family:'Syne',sans-serif;font-size:22px}
 .my-choice-hint{color:var(--muted);font-size:14px}
 
-/* Центрируем каждый ряд карточек, включая неполный последний ряд. */
 .cands-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
 .cands-grid .cand-card{flex:0 0 calc((100% - 44px)/3);min-width:0}
 @media(max-width:991px){.cands-grid .cand-card{flex-basis:calc((100% - 22px)/2)}}
 @media(max-width:650px){.cands-grid .cand-card{flex-basis:100%}}
-/* Скрыта только плашка «Все номинации» среди фильтров голосования. */
 #chips .chip[onclick="filterNom('all')"]{display:none}
 
-/* Две равные по размеру титульные номинации на всю ширину. */
 .featured-section{padding:36px 0;position:relative;z-index:1}
 .featured-card{position:relative;isolation:isolate;width:100%;min-height:300px;overflow:hidden;display:flex;align-items:center;text-align:left;border:1px solid rgba(245,197,66,.35);border-radius:var(--radius);background:#140a22;color:#fff;box-shadow:var(--shadow);cursor:pointer}
 .featured-card:hover{border-color:var(--gold)}
@@ -284,11 +263,33 @@ body:not(.show-admin-results) .progress-wrap{display:none!important}
 #featuredBottom .featured-card::before{background:rgba(12,5,22,.74)}
 @media(max-width:650px){.featured-card{min-height:260px}.featured-info{padding:28px 22px}}
 
-/* Светлая обложка и читаемый текст титула 1. */
 #featuredTop .featured-info{text-shadow:0 2px 12px rgba(0,0,0,.9)}
 
-/* До двух одинаковых титульных карточек рядом; на телефонах — друг под другом. */
 #featuredTop .featured-slot{display:flex;gap:22px}
 #featuredTop .featured-card{flex:1 1 0;min-width:0;width:auto}
 #featuredTop .featured-card h2{font-size:clamp(32px,4vw,56px);overflow-wrap:anywhere}
 @media(max-width:700px){#featuredTop .featured-slot{flex-direction:column}#featuredTop .featured-card{width:100%;flex:auto}}
+
+.noms-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px;
+}
+
+.noms-grid .nom-card {
+  flex: 0 0 calc((100% - 44px) / 3);
+  min-width: 0;
+}
+
+@media (max-width: 991px) {
+  .noms-grid .nom-card {
+    flex-basis: calc((100% - 22px) / 2);
+  }
+}
+
+@media (max-width: 650px) {
+  .noms-grid .nom-card {
+    flex-basis: 100%;
+  }
+}
