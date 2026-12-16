@@ -293,3 +293,9 @@ body:not(.show-admin-results) .progress-wrap{display:none!important}
     flex-basis: 100%;
   }
 }
+
+/* Стрелки сортировки слева от редактирования. */
+.nom-order-actions{display:flex;gap:4px;align-items:center}
+.nom-order-btn{min-width:38px;padding:7px 10px;font-size:17px;line-height:1.2}
+.nom-order-btn:disabled{opacity:.3;cursor:not-allowed}
+@media(max-width:480px){#adminNomsList .admin-item{gap:7px;padding:10px 8px}#adminNomsList .ai-actions{gap:3px}.nom-order-actions{gap:2px}.nom-order-btn{min-width:30px;padding:7px 6px}#adminNomsList .ai-actions>.icon-btn{padding:8px 7px}}

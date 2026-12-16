@@ -270,7 +270,7 @@
     refreshing=true;
     const currentUser=user;
     try {
-      const requests = [client.from('award_nominations').select('id,title,icon,description,featured_position,created_at').order('created_at'), client.from('award_candidates').select('id,nomination_id,name,description,social,created_at').order('created_at')];
+      const requests = [client.from('award_nominations').select('id,title,icon,description,featured_position,created_at,sort_order').order('sort_order').order('created_at').order('id'), client.from('award_candidates').select('id,nomination_id,name,description,social,created_at').order('created_at')];
       if(currentUser) requests.push(client.from('award_votes').select('nomination_id,candidate_id'), client.from('award_admins').select('user_id').eq('user_id',currentUser.id).maybeSingle());
       const results=await Promise.all(requests);
       for(const result of results) if(result.error) throw result.error;
@@ -352,6 +352,39 @@
   ['adminBtn','adminBtn2'].forEach(id=>capture(document.getElementById(id),'click',openCloudAdmin));
   capture(document.getElementById('logoutBtn'),'click',()=>closeModal('adminModal'));
   const requireAdmin=()=>{ if(!admin || !user) throw new Error('Admin access required'); };
+  // Управление общим порядком номинаций. Каждое изменение проверяется в базе.
+  const renderAdminOriginal = renderAdmin;
+  let movingNomination = false;
+  renderAdmin = function(){
+    renderAdminOriginal();
+    const items = document.querySelectorAll('#adminNomsList .admin-item');
+    items.forEach((item,index)=>{
+      const nomination=data.nominations[index], actions=item.querySelector('.ai-actions');
+      if(!nomination || !actions) return;
+      const group=document.createElement('div'); group.className='nom-order-actions';
+      for(const [direction,symbol,label] of [['up','↑','Переместить выше'],['down','↓','Переместить ниже']]){
+        const button=document.createElement('button');
+        button.type='button'; button.className='icon-btn nom-order-btn'; button.textContent=symbol;
+        button.title=label; button.setAttribute('aria-label',label+': '+nomination.title);
+        button.disabled=movingNomination || (direction==='up' ? index===0 : index===data.nominations.length-1);
+        button.addEventListener('click',async()=>{
+          if(movingNomination || !admin || !user)return;
+          movingNomination=true;
+          document.querySelectorAll('.nom-order-btn').forEach(b=>b.disabled=true);
+          try {
+            const result=await client.rpc('award_move_nomination',{p_id:nomination.id,p_direction:direction});
+            if(result.error)throw result.error;
+            if(!result.data)toast('Номинация уже находится у края списка');
+            await refresh();
+          } catch(error){problem(error);}
+          finally {movingNomination=false;renderAdmin();}
+        });
+        group.appendChild(button);
+      }
+      actions.prepend(group);
+    });
+  };
+
   capture(document.getElementById('nomForm'),'submit',async()=>{
     requireAdmin();
     const id=$('#nomId').value;
