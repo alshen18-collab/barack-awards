@@ -82,6 +82,8 @@
   function renderVisibility(){
     document.body.classList.toggle('show-admin-results', !!(admin && user));
     document.getElementById('statVotes').parentElement.hidden=!(admin && user);
+    document.getElementById('uniqueVotersCard').hidden=!(admin && user);
+    if (!admin || !user) document.getElementById('uniqueVotersCount').textContent='—';
     const option=document.querySelector('#sortSelect option[value="votes"]');
     option.hidden=!(admin && user);
     if (!admin && sortMode === 'votes') {sortMode='name'; document.getElementById('sortSelect').value='name';}
@@ -307,12 +309,29 @@
       userVotes=currentUser ? Object.fromEntries(results[2].data.map(v=>[v.nomination_id,v.candidate_id])) : {};
       admin=isCurrentAdmin; isAdmin=admin;
       renderVisibility(); renderAll(); updateAuth();
+      if(admin && user) void refreshUniqueVoters();
     } finally {
       refreshing=false;
       if(refreshAgain){refreshAgain=false; setTimeout(()=>refresh().catch(problem),0);}
     }
   }
   // После голосования обновляем только небольшие данные голосов, без повторной загрузки фотографий.
+  // Только агрегированное число; Supabase отдельно проверяет права администратора.
+  let voterCountRequest=0;
+  async function refreshUniqueVoters(){
+    const currentUser=user, request=++voterCountRequest;
+    if (!currentUser || !admin) return;
+    const count=document.getElementById('uniqueVotersCount');
+    try {
+      const result=await client.rpc('award_unique_voter_count');
+      if(result.error) throw result.error;
+      if(request===voterCountRequest && user?.id===currentUser.id && admin)
+        count.textContent=Number(result.data).toLocaleString('ru-RU');
+    } catch(error){
+      console.error('Не удалось получить число проголосовавших:',error);
+      if(request===voterCountRequest && user?.id===currentUser.id && admin) count.textContent='—';
+    }
+  }
   async function refreshVotes(){
     const currentUser = user;
     if (!currentUser) return;
@@ -327,6 +346,7 @@
       data.candidates.forEach(c => { c.votes = totals[c.id] || 0; });
     }
     renderVisibility(); renderAll();
+    if(admin && user) void refreshUniqueVoters();
   }
   const resultsEyebrow = document.querySelector('#results .eyebrow');
   if (resultsEyebrow) resultsEyebrow.textContent = '03 — Результаты для администраторов';
