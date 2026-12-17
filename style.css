@@ -299,3 +299,26 @@ body:not(.show-admin-results) .progress-wrap{display:none!important}
 .nom-order-btn{min-width:38px;padding:7px 10px;font-size:17px;line-height:1.2}
 .nom-order-btn:disabled{opacity:.3;cursor:not-allowed}
 @media(max-width:480px){#adminNomsList .admin-item{gap:7px;padding:10px 8px}#adminNomsList .ai-actions{gap:3px}.nom-order-actions{gap:2px}.nom-order-btn{min-width:30px;padding:7px 6px}#adminNomsList .ai-actions>.icon-btn{padding:8px 7px}}
+
+/* Компактная шапка и меню для телефонов. */
+.mobile-menu-action{background:none;border:0;color:var(--text);font-family:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer;padding:5px 0}
+@media(max-width:820px){
+  .header-inner{gap:8px;padding-left:16px;padding-right:16px}
+  .header-inner .logo{min-width:0;gap:6px;font-size:clamp(12px,3.4vw,18px)}
+  .header-inner .logo-crown{font-size:19px;flex-shrink:0}
+  .header-inner .logo-year{font-size:10px;padding:3px 6px;flex-shrink:0}
+  .header-actions{gap:6px;flex-shrink:0}
+  .header-actions>a.btn-primary{font-size:13px;padding:10px 12px}
+  .burger{padding:7px 10px}
+  .mobile-nav{background:var(--bg2);padding:14px 20px 18px}
+  .toolbar,.chips,.toolbar-right{max-width:100%;min-width:0}
+  .chip{white-space:normal;text-align:center;overflow-wrap:anywhere;max-width:100%}
+  .noms-grid,.results-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+}
+@media(max-width:380px){
+  .header-inner .logo{font-size:11px;gap:4px}
+  .header-inner .logo-year{font-size:9px;padding:2px 5px}
+  .header-actions>a.btn-primary{font-size:11px;padding:9px 8px}
+  .header-inner{padding-left:10px;padding-right:10px;gap:5px}
+  .burger{padding:6px 8px}
+}

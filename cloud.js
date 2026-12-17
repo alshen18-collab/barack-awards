@@ -7,6 +7,18 @@
   authButton.className = 'btn btn-ghost';
   authButton.textContent = 'Войти через Google';
   document.querySelector('.header-actions').prepend(authButton);
+  // На телефонах основной вход скрыт в шапке, поэтому дублируем его в меню.
+  const mobileMenu = document.getElementById('mobileNav');
+  const mobileAuth = document.createElement('button');
+  mobileAuth.type='button'; mobileAuth.className='mobile-menu-action';
+  mobileAuth.textContent='Войти через Google';
+  mobileAuth.addEventListener('click',()=>{mobileMenu.classList.remove('open'); authButton.click();});
+  const mobileAdmin = document.createElement('button');
+  mobileAdmin.type='button'; mobileAdmin.className='mobile-menu-action';
+  mobileAdmin.textContent='⚙ Админ-панель'; mobileAdmin.hidden=true;
+  mobileAdmin.addEventListener('click',()=>{mobileMenu.classList.remove('open'); document.getElementById('adminBtn').click();});
+  mobileMenu.append(mobileAuth,mobileAdmin);
+
   // Отключаем функции старого локального режима, которые ещё не перенесены в облако.
   ['exportBtn','resetVotesBtn'].forEach(id => document.getElementById(id).hidden = true);
   document.querySelector('label[for="importFile"]').hidden = true;
@@ -38,6 +50,8 @@
   });
   function updateAuth(){
     authButton.textContent = user ? 'Выйти из аккаунта' : 'Войти через Google';
+    mobileAuth.textContent = authButton.textContent;
+    mobileAdmin.hidden = !(user && admin);
     ['adminBtn','adminBtn2'].forEach(id => document.getElementById(id).hidden = !(user && admin));
   }
   // Личный выбор виден только владельцу сессии; общие итоги — администраторам.
